@@ -1,8 +1,9 @@
 import json
+from datetime import datetime
 from typing import Literal
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from services.gemini_client import generate_content
 
@@ -12,6 +13,15 @@ class ExtractedTransaction(BaseModel):
     description: str = Field(min_length=1, max_length=1_000)
     amount: float = Field(gt=0)
     transaction_type: Literal["credit", "debit"]
+
+    @field_validator("transaction_date")
+    @classmethod
+    def validate_calendar_date(cls, value: str) -> str:
+        try:
+            datetime.strptime(value, "%Y-%m-%d")
+        except ValueError as error:
+            raise ValueError("transaction_date must be a valid calendar date.") from error
+        return value
 
 
 class TransactionCategory(BaseModel):

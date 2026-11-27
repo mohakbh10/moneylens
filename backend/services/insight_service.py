@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from pydantic import BaseModel, Field
 
 
@@ -19,19 +21,17 @@ def generate_insights(
     transactions
 ):
 
-    total_income = 0
-    total_expense = 0
+    total_income = Decimal("0")
+    total_expense = Decimal("0")
 
-    largest_expense = 0
+    largest_expense = Decimal("0")
     largest_expense_description = ""
 
     category_totals = {}
 
     for txn in transactions:
 
-        amount = float(
-            txn["amount"]
-        )
+        amount = Decimal(str(txn["amount"]))
 
         category = (
             txn["category"]
@@ -55,49 +55,34 @@ def generate_insights(
                     txn["description"]
                 )
 
-        category_totals[
-            category
-        ] = (
-            category_totals.get(
-                category,
-                0
+            category_totals[category] = (
+                category_totals.get(category, Decimal("0")) + amount
             )
-            + amount
-        )
 
-    top_category = max(
-        category_totals,
-        key=category_totals.get
+    top_category = (
+        max(category_totals, key=category_totals.get)
+        if category_totals
+        else "Other"
     )
+
+    def as_money(value: Decimal) -> float:
+        return float(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
     return {
         "total_income":
-            round(
-                total_income,
-                2
-            ),
+            as_money(total_income),
 
         "total_expense":
-            round(
-                total_expense,
-                2
-            ),
+            as_money(total_expense),
 
         "net_savings":
-            round(
-                total_income
-                - total_expense,
-                2
-            ),
+            as_money(total_income - total_expense),
 
         "top_category":
             top_category,
 
         "largest_expense":
-            round(
-                largest_expense,
-                2
-            ),
+            as_money(largest_expense),
 
         "largest_expense_description":
             largest_expense_description,

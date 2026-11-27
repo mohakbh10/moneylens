@@ -76,3 +76,6 @@ bank statements/
 
 coverage/
 htmlcov/
+
+# Private interview preparation (local only)
+/INTERVIEW_NOTES.md
