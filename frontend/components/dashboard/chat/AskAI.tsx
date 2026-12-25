@@ -215,11 +215,12 @@ export default function AskAI({
                 />
 
                 <Button
+                    aria-label={loading ? "Sending your question" : "Send question"}
                     onClick={handleAsk}
                     disabled={loading || !question.trim()}
                     className="shrink-0 px-4 sm:px-6 mt-1.5"
                 >
-                    {loading ? "..." : "➜"}
+                    {loading ? "Sending…" : "➜"}
                 </Button>
 
             </div>

@@ -26,7 +26,16 @@ export default function DashboardLayout({children}: {children: React.ReactNode})
     checkUser();
     }, [router]);
 
-    if (loading) return null;
+    // Keep the protected area from flashing blank while the saved session is checked.
+    if (loading) return (
+        <main className="min-h-screen bg-slate-50 p-4 md:ml-64 md:p-8" aria-busy="true" aria-label="Loading dashboard">
+            <div className="mx-auto max-w-7xl space-y-5">
+                <div className="h-8 w-52 animate-pulse rounded-lg bg-slate-200" />
+                <div className="h-40 animate-pulse rounded-2xl bg-white" />
+                <div className="h-64 animate-pulse rounded-2xl bg-white" />
+            </div>
+        </main>
+    );
 
     const navItems = [
         { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },

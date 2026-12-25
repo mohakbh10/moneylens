@@ -171,9 +171,10 @@ export default function BudgetPlanner({
 
             {loading ? (
 
-                <p className="mt-5 text-sm text-muted-foreground">
-                    Loading budgets...
-                </p>
+                // Reserve the budget-card area while saved limits are fetched.
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Loading budgets" aria-busy="true">
+                    {[0, 1].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl border bg-muted/40" />)}
+                </div>
 
             ) : budgets.length === 0 ? (
 
