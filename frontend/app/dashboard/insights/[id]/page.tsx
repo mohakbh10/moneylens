@@ -59,6 +59,7 @@ export default function InsightsPage() {
   const [error, setError] = useState("");
   const [summary, setSummary] = useState("");
   const [recommendations, setRecommendations] = useState("");
+  const [aiLoading, setAiLoading] = useState(true);
 
   const load = useCallback(async () => {
       if (!id) return;
@@ -86,6 +87,7 @@ export default function InsightsPage() {
   useEffect(() => {
     if (!id) return;
     const loadAIContent = async () => {
+      setAiLoading(true);
       try {
         const [summaryData, recommendationData] = await Promise.all([
           getAISummary(id as string),
@@ -95,6 +97,8 @@ export default function InsightsPage() {
         setRecommendations(recommendationData.recommendations);
       } catch {
         console.error("Failed to load AI content");
+      } finally {
+        setAiLoading(false);
       }
     };
     loadAIContent();
@@ -102,30 +106,70 @@ export default function InsightsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-6 sm:space-y-8">
-        <div className="space-y-3">
-          <Skeleton className="h-9 w-72" />
-          <Skeleton className="h-5 w-96" />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+        {/* Match the loaded page sections so the long dashboard does not jump after fetching. */}
+        <Skeleton className="mb-5 h-4 w-36" />
+        <div className="mb-8 space-y-3">
+          <Skeleton className="h-9 w-72 max-w-full" />
+          <Skeleton className="h-5 w-96 max-w-full" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <Skeleton className="h-32 rounded-2xl" />
-          <Skeleton className="h-32 rounded-2xl" />
-          <Skeleton className="h-32 rounded-2xl" />
-          <Skeleton className="h-32 rounded-2xl" />
+          {[0, 1, 2, 3].map((card) => (
+            <div key={card} className="rounded-2xl border bg-card p-5 shadow-sm">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="mt-5 h-7 w-36 max-w-full" />
+            </div>
+          ))}
         </div>
-        <Skeleton className="h-40 rounded-2xl" />
+        <div className="mt-8 rounded-2xl border bg-card p-5 shadow-sm">
+          <Skeleton className="mb-5 h-6 w-48" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="mt-3 h-4 w-10/12" />
+          <Skeleton className="mt-3 h-4 w-2/3" />
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-40 rounded-2xl" />
+          {[0, 1].map((card) => (
+            <div key={card} className="mt-7 rounded-2xl border bg-card p-5 shadow-sm">
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="mt-5 h-8 w-36" />
+              <Skeleton className="mt-3 h-4 w-11/12" />
+            </div>
+          ))}
         </div>
-        <Skeleton className="h-72 rounded-2xl" />
+        <Skeleton className="mt-8 mb-5 h-6 w-44" />
+        <div className="h-64 rounded-2xl border bg-card p-5 sm:h-72">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="mt-6 h-40 w-full rounded-xl" />
+        </div>
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <Skeleton className="h-80 rounded-2xl" />
-          <Skeleton className="h-80 rounded-2xl" />
+          {[0, 1].map((chart) => (
+            <div key={chart} className="h-72 rounded-2xl border bg-card p-5 sm:h-80">
+              <Skeleton className="h-6 w-48" />
+              <Skeleton className="mt-6 h-52 w-full rounded-xl" />
+            </div>
+          ))}
         </div>
-        <Skeleton className="h-72 rounded-2xl" />
-        <Skeleton className="h-56 rounded-2xl" />
-        <Skeleton className="h-96 rounded-2xl" />
+        <div className="mt-8 rounded-2xl border bg-card p-5">
+          <Skeleton className="h-6 w-40" />
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {[0, 1].map((card) => <Skeleton key={card} className="h-28 rounded-xl" />)}
+          </div>
+        </div>
+        <div className="mt-8 rounded-2xl border bg-card p-5">
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="mt-4 h-11 w-full rounded-xl" />
+        </div>
+        <div className="mt-8 overflow-hidden rounded-2xl border bg-card">
+          <Skeleton className="m-5 h-6 w-48" />
+          {[0, 1, 2, 3, 4].map((row) => (
+            <div key={row} className="flex items-center gap-4 border-t p-4">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 min-w-0 flex-1" />
+              <Skeleton className="h-5 w-20" />
+              <Skeleton className="h-4 w-24" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -233,6 +277,23 @@ export default function InsightsPage() {
         {recommendations && (
           <div className="mt-6">
             <AIRecommendationCard recommendations={recommendations} />
+          </div>
+        )}
+
+        {/* AI content loads independently from core financial data, so show local placeholders. */}
+        {aiLoading && !summary && !recommendations && (
+          <div className="mt-8 space-y-4" aria-label="Loading AI insights" aria-busy="true">
+            <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+              <Skeleton className="mb-5 h-6 w-52" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="mt-3 h-4 w-11/12" />
+              <Skeleton className="mt-3 h-4 w-3/4" />
+            </div>
+            <div className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+              <Skeleton className="mb-5 h-6 w-48" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="mt-3 h-4 w-10/12" />
+            </div>
           </div>
         )}
 

@@ -21,6 +21,12 @@ export default function UploadsPage() {
     const [status, setStatus] = useState("");
     const router = useRouter();
     const canAnimate = !loading && !!file;
+    const uploadSteps = [
+        "Uploading statement...",
+        "Analyzing your finances...",
+        "Preparing insights...",
+    ];
+    const activeUploadStep = Math.max(uploadSteps.indexOf(status), 0);
     const handleUpload = async () => {
         if (!file) {
             toast.error("Please select a PDF statement first.");
@@ -333,6 +339,36 @@ export default function UploadsPage() {
                     </Button>
 
                 </motion.div>
+
+                {/* Keep the current processing stage visible after the button changes state. */}
+                {loading && (
+                    <div className="mt-5 rounded-xl border bg-muted/30 p-4" aria-live="polite" aria-busy="true">
+                        <p className="mb-3 text-sm font-medium">{status}</p>
+                        <ol className="grid gap-2 sm:grid-cols-3">
+                            {uploadSteps.map((step, index) => (
+                                <li
+                                    key={step}
+                                    className={`flex min-w-0 items-center gap-2 text-xs ${
+                                        index <= activeUploadStep
+                                            ? "text-foreground"
+                                            : "text-muted-foreground"
+                                    }`}
+                                >
+                                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${
+                                        index < activeUploadStep
+                                            ? "border-primary bg-primary text-primary-foreground"
+                                            : index === activeUploadStep
+                                              ? "border-primary text-primary"
+                                              : "border-border"
+                                    }`}>
+                                        {index < activeUploadStep ? "✓" : index + 1}
+                                    </span>
+                                    <span className="truncate">{step.replace("...", "")}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                )}
 
 
             </div>

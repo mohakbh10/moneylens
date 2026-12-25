@@ -56,15 +56,48 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
-        <Skeleton className="h-10 w-64" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <Skeleton className="h-36 rounded-2xl" />
-          <Skeleton className="h-36 rounded-2xl" />
-          <Skeleton className="h-36 rounded-2xl" />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* Mirror the dashboard sections to keep the page shape stable while data loads. */}
+        <div className="mb-10 space-y-3">
+          <Skeleton className="h-9 w-56" />
+          <Skeleton className="h-4 w-72 max-w-full" />
         </div>
-        <Skeleton className="h-72 rounded-2xl" />
-        <Skeleton className="h-60 rounded-2xl" />
+        <Skeleton className="mb-5 h-6 w-36" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {["upload", "history", "budget"].map((item) => (
+            <div key={item} className="rounded-2xl border bg-card p-6">
+              <Skeleton className="mb-4 h-6 w-36" />
+              <Skeleton className="h-4 w-48 max-w-full" />
+            </div>
+          ))}
+        </div>
+        <Skeleton className="mt-10 mb-5 h-6 w-44" />
+        <div className="rounded-2xl border bg-card p-6 sm:p-8">
+          <Skeleton className="h-8 w-48 max-w-full" />
+          <Skeleton className="mt-3 h-4 w-64 max-w-full" />
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {["income", "expense", "savings", "category"].map((item) => (
+              <div key={item} className="rounded-xl border p-4">
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="mt-3 h-6 w-28" />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="mt-8 h-10 w-full rounded-md" />
+        </div>
+        <Skeleton className="mt-10 mb-5 h-6 w-40" />
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="flex items-center gap-4 border-b p-4 last:border-0">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <Skeleton className="h-3 w-56 max-w-full" />
+              </div>
+              <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
